@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Mensagens</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .primary:hover {
+      background: #1d4ed8;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .secondary:hover {
+      background: #d1d5db;
+    }
+
+    .output-box,
+    .history-box {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 16px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 18px;
+      min-height: 120px;
+    }
+
+    h2 {
+      margin: 22px 0 10px;
+      font-size: 20px;
+    }
+
+    .counter {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .output-box,
+      .history-box {
+        font-size: 16px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Gerador de Mensagens</h1>
+      <p class="subtitle">
+        O gerador mantém exatamente as variáveis <strong>{periodo_dia}</strong> e
+        <strong>{nome_cliente}</strong> no texto, para o seu sistema substituir depois.
+      </p>
+
+      <div class="actions">
+        <button class="primary" onclick="gerarMensagem()">Gerar mensagem</button>
+        <button class="secondary" onclick="copiarMensagem()">Copiar</button>
+      </div>
+
+      <h2>Mensagem gerada</h2>
+      <div id="saida" class="output-box">Clique em "Gerar mensagem".</div>
+
+      <div id="contador" class="counter">Mensagens únicas geradas nesta sessão: 0</div>
+
+      <h2>Histórico</h2>
+      <div id="historico" class="history-box">Nenhuma mensagem gerada ainda.</div>
+    </div>
+  </div>
+
+  <script>
+    const aberturas = [
+      "{periodo_dia}, {nome_cliente}.",
+      "{periodo_dia}, {nome_cliente}, tudo bem?",
+      "{periodo_dia}! {nome_cliente}, tudo certo?",
+      "{periodo_dia}, {nome_cliente}, passando aqui rapidinho.",
+      "{periodo_dia}, {nome_cliente}, tudo tranquilo?",
+      "{periodo_dia}, {nome_cliente}, como vai?",
+      "{periodo_dia}! {nome_cliente}.",
+      "{periodo_dia}, {nome_cliente}, tudo bem por aí?",
+      "{periodo_dia}, {nome_cliente}, espero que esteja bem.",
+      "{periodo_dia}, {nome_cliente}, tudo certo com você?",
+      "{periodo_dia}, {nome_cliente}, entrando em contato.",
+      "{periodo_dia}, {nome_cliente}, passando para falar com você.",
+      "{periodo_dia}, {nome_cliente}, tudo bom?",
+      "{periodo_dia}! {nome_cliente}, tudo bem?",
+      "{periodo_dia}, {nome_cliente}, tudo tranquilo por aí?",
+      "{periodo_dia}, {nome_cliente}, passando aqui para avisar.",
+      "{periodo_dia}, {nome_cliente}, tudo certo?",
+      "{periodo_dia}, {nome_cliente}, estamos entrando em contato.",
+      "{periodo_dia}, {nome_cliente}, tudo bem com você?",
+      "{periodo_dia}, {nome_cliente}, espero que esteja tudo bem.",
+      "{periodo_dia}, {nome_cliente}, falando aqui da loja.",
+      "{periodo_dia}, {nome_cliente}, tudo tranquilo?",
+      "{periodo_dia}, {nome_cliente}, passando para lembrar.",
+      "{periodo_dia}, {nome_cliente}, entrando em contato rapidamente.",
+      "{periodo_dia}, {nome_cliente}, tudo em ordem?",
+      "{periodo_dia}, {nome_cliente}, como você está?",
+      "{periodo_dia}, {nome_cliente}, passando para atualizar você.",
+      "{periodo_dia}, {nome_cliente}, tudo certo por aí?",
+      "{periodo_dia}, {nome_cliente}, espero que esteja tudo certo.",
+      "{periodo_dia}, {nome_cliente}, falando rapidamente com você."
+    ];
+
+    const avisos = [
+      "Identificamos um pagamento pendente em seu cadastro.",
+      "Consta uma pendência registrada em nosso sistema.",
+      "Notamos que existe um pagamento em aberto.",
+      "Verificamos uma pendência em sua conta.",
+      "Existe um registro financeiro pendente em seu cadastro.",
+      "Consta um valor ainda não regularizado.",
+      "Nosso sistema indica uma pendência em aberto.",
+      "Identificamos um débito que ainda não foi regularizado.",
+      "Verificamos um registro pendente relacionado ao seu cadastro.",
+      "Consta uma pendência financeira que precisa de atenção.",
+      "Notamos um pagamento que ainda não foi confirmado.",
+      "Existe uma pendência registrada em sua conta.",
+      "Identificamos uma fatura em aberto.",
+      "Consta um registro financeiro aguardando regularização.",
+      "Verificamos uma pendência recente em seu cadastro.",
+      "Existe um débito registrado em nosso sistema.",
+      "Notamos uma pendência financeira em aberto.",
+      "Consta um pagamento pendente relacionado ao seu cadastro.",
+      "Verificamos um registro que ainda precisa ser regularizado.",
+      "Existe um lançamento pendente em seu cadastro.",
+      "Consta uma pendência que ainda não foi resolvida.",
+      "Notamos um valor em aberto relacionado à sua conta.",
+      "Existe um registro financeiro que precisa ser regularizado.",
+      "Identificamos uma pendência associada ao seu cadastro.",
+      "Consta um débito que ainda não foi regularizado.",
+      "Verificamos uma pendência financeira registrada.",
+      "Existe um pagamento em aberto em nosso sistema.",
+      "Notamos uma pendência registrada recentemente.",
+      "Consta uma fatura que ainda não foi quitada.",
+      "Identificamos um lançamento financeiro em aberto.",
+      "Existe um registro pendente em seu cadastro.",
+      "Verificamos um pagamento que ainda não foi identificado.",
+      "Consta uma pendência financeira registrada.",
+      "Notamos uma pendência em seu cadastro.",
+      "Existe um débito pendente em sua conta.",
+      "Identificamos um registro financeiro pendente.",
+      "Consta um pagamento ainda em aberto.",
+      "Verificamos uma pendência associada ao seu cadastro.",
+      "Existe uma pendência que precisa ser regularizada.",
+      "Há uma pendência registrada em nosso sistema."
+    ];
+
+    const pedidos = [
+      "Pedimos que regularize essa situação o quanto antes.",
+      "Solicitamos que verifique essa pendência.",
+      "Pedimos que regularize essa pendência assim que possível.",
+      "Solicitamos que confira essa pendência em seu cadastro.",
+      "Pedimos que verifique essa informação com atenção.",
+      "Solicitamos a regularização dessa pendência.",
+      "Pedimos que ajuste essa pendência o quanto antes.",
+      "Solicitamos que verifique essa pendência registrada.",
+      "Pedimos que regularize esse pagamento.",
+      "Solicitamos que confira essa pendência.",
+      "Pedimos que verifique essa pendência em seu cadastro.",
+      "Solicitamos que regularize essa pendência registrada.",
+      "Pedimos sua atenção para essa pendência.",
+      "Solicitamos que verifique essa informação.",
+      "Pedimos que regularize essa pendência assim que possível.",
+      "Solicitamos que confira esse registro.",
+      "Pedimos que verifique esse lançamento.",
+      "Solicitamos que ajuste essa pendência.",
+      "Pedimos que regularize essa questão.",
+      "Pedimos que resolva essa pendência.",
+      "Solicitamos que verifique essa cobrança pendente.",
+      "Pedimos que confira essa informação registrada.",
+      "Solicitamos que regularize esse registro.",
+      "Pedimos que verifique essa pendência o quanto antes.",
+      "Solicitamos sua atenção para essa pendência."
+    ];
+
+    const fechamentos = [
+      "Se precisar de ajuda, estamos à disposição.",
+      "Qualquer dúvida, pode falar conosco.",
+      "Estamos à disposição para ajudar.",
+      "Conte conosco se precisar.",
+      "Pode nos chamar se tiver dúvidas.",
+      "Ficamos à disposição para ajudar.",
+      "Estamos aqui caso precise de apoio.",
+      "Seguimos à disposição.",
+      "Pode falar conosco quando precisar.",
+      "Estamos disponíveis para ajudar.",
+      "Caso precise, estamos por aqui.",
+      "Qualquer dúvida, estamos à disposição.",
+      "Conte conosco para o que precisar.",
+      "Estamos disponíveis caso precise de ajuda.",
+      "Pode nos chamar se precisar de apoio.",
+      "Ficamos à disposição para esclarecer.",
+      "Estamos prontos para ajudar se necessário.",
+      "Caso precise de algo, pode falar conosco.",
+      "Estamos aqui para ajudar no que for preciso.",
+      "Pode contar conosco."
+    ];
+
+    const mensagensUsadas = new Set();
+    const historico = [];
+
+    function pick(lista) {
+      return lista[Math.floor(Math.random() * lista.length)];
+    }
+
+    function montarMensagem() {
+      const abertura = pick(aberturas);
+      const aviso = pick(avisos);
+      const pedido = pick(pedidos);
+      const fechamento = pick(fechamentos);
+
+      return `${abertura} ${aviso} ${pedido} ${fechamento}`
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function gerarMensagem() {
+      const totalPossivel = aberturas.length * avisos.length * pedidos.length * fechamentos.length;
+
+      if (mensagensUsadas.size >= totalPossivel) {
+        document.getElementById("saida").textContent =
+          "Todas as combinações possíveis desta versão já foram usadas nesta sessão.";
+        return;
+      }
+
+      let mensagem = "";
+      let tentativas = 0;
+
+      do {
+        mensagem = montarMensagem();
+        tentativas++;
+      } while (mensagensUsadas.has(mensagem) && tentativas < 1000);
+
+      mensagensUsadas.add(mensagem);
+      historico.unshift(mensagem);
+
+      if (historico.length > 20) {
+        historico.pop();
+      }
+
+      document.getElementById("saida").textContent = mensagem;
+      document.getElementById("historico").textContent = historico.join("\n\n— — —\n\n");
+      document.getElementById("contador").textContent =
+        `Mensagens únicas geradas nesta sessão: ${mensagensUsadas.size}`;
+    }
+
+    async function copiarMensagem() {
+      const texto = document.getElementById("saida").textContent;
+
+      if (!texto || texto === 'Clique em "Gerar mensagem".') {
+        alert("Gere uma mensagem primeiro.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(texto);
+        alert("Mensagem copiada.");
+      } catch (erro) {
+        alert("Não foi possível copiar automaticamente.");
+      }
+    }
+  </script>
+</body>
+</html>
